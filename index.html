@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boutique Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --wine:#6B1E3C;
+    --wine-deep:#4A1329;
+    --gold:#C9962C;
+    --gold-soft:#E4C077;
+    --ivory:#FBF6EE;
+    --blush:#F1DCC9;
+    --teal:#1F5C56;
+    --ink:#2A211F;
+    --danger:#A3382F;
+    --radius:10px;
+    --shadow:0 6px 20px rgba(42,33,31,0.12);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--ivory);
+    color:var(--ink);
+    font-family:'Jost',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:'Marcellus',serif; font-weight:400;}
+  .mono{font-family:'Space Mono',monospace;}
+  button{font-family:inherit; cursor:pointer;}
+  a{color:inherit;}
+  :focus-visible{outline:2px solid var(--teal); outline-offset:2px;}
+
+  /* ---- decorative zari border strip ---- */
+  .border-strip{display:block; width:100%; height:16px;}
+  .border-strip.on-wine path{stroke:var(--gold-soft);}
+  .border-strip.on-wine circle{fill:var(--gold-soft);}
+  .border-strip.on-ivory{opacity:0.55;}
+  .border-strip.on-ivory path{stroke:var(--wine);}
+  .border-strip.on-ivory circle{fill:var(--wine);}
+
+  /* ---- header / hero ---- */
+  header.hero{background:var(--wine); color:var(--ivory); padding:0;}
+  .hero-inner{padding:28px 20px 22px; text-align:center;}
+  .hero-inner .eyebrow{
+    font-family:'Space Mono',monospace; font-size:11px; letter-spacing:0.25em;
+    text-transform:uppercase; color:var(--gold-soft); margin-bottom:6px;
+  }
+  .hero-inner h1{font-size:clamp(28px,5vw,42px); margin:0 0 6px;}
+  .hero-inner p.tagline{margin:0; color:var(--blush); font-size:15px;}
+
+  nav.tabs{display:flex; justify-content:center; gap:6px; padding:14px 12px 22px;}
+  nav.tabs button{
+    background:transparent; border:1px solid var(--gold-soft); color:var(--ivory);
+    padding:9px 20px; border-radius:999px; font-size:14px; letter-spacing:0.03em;
+    transition:background 0.15s ease, color 0.15s ease;
+  }
+  nav.tabs button.active{background:var(--gold); border-color:var(--gold); color:var(--wine-deep); font-weight:600;}
+
+  .cart-fab{
+    position:fixed; right:18px; bottom:18px; z-index:40;
+    background:var(--wine); color:var(--ivory); border:2px solid var(--gold);
+    border-radius:999px; padding:13px 20px; display:flex; align-items:center; gap:8px;
+    box-shadow:var(--shadow); font-size:15px;
+  }
+  .cart-fab .count{
+    background:var(--gold); color:var(--wine-deep); font-family:'Space Mono',monospace;
+    font-size:12px; font-weight:700; border-radius:999px; min-width:20px; height:20px;
+    display:inline-flex; align-items:center; justify-content:center; padding:0 5px;
+  }
+
+  main{max-width:1080px; margin:0 auto; padding:22px 18px 100px;}
+
+  /* ---- toolbar ---- */
+  .toolbar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:18px;}
+  .search-box{
+    flex:1 1 220px; display:flex; align-items:center; gap:8px;
+    background:#fff; border:1px solid #E4D8C8; border-radius:var(--radius); padding:10px 14px;
+  }
+  .search-box input{border:none; outline:none; flex:1; font-family:inherit; font-size:14px; background:transparent;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px;}
+  .chip{
+    border:1px solid #E4D8C8; background:#fff; padding:7px 15px; border-radius:999px;
+    font-size:13px; color:var(--ink);
+  }
+  .chip.active{background:var(--teal); border-color:var(--teal); color:#fff;}
+
+  /* ---- product grid ---- */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:16px;}
+  .card{
+    background:#fff; border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow);
+    display:flex; flex-direction:column; border:1px solid #F0E6D8;
+  }
+  .card-img{
+    aspect-ratio:3/4; width:100%; object-fit:cover; background:linear-gradient(135deg,var(--blush),var(--gold-soft));
+    display:flex; align-items:center; justify-content:center; color:var(--wine); font-family:'Marcellus',serif; font-size:15px;
+  }
+  .card-body{padding:12px 13px 14px; display:flex; flex-direction:column; gap:6px; flex:1;}
+  .card-cat{font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--teal);}
+  .card-name{font-family:'Marcellus',serif; font-size:16px; line-height:1.25; margin:0;}
+  .card-price{font-family:'Space Mono',monospace; font-size:16px; color:var(--wine); font-weight:700;}
+  .card-stock{font-size:12px;}
+  .card-stock.ok{color:var(--teal);}
+  .card-stock.low{color:#A3752F;}
+  .card-stock.out{color:var(--danger);}
+  .card-actions{margin-top:auto; display:flex; gap:8px;}
+  .btn{
+    border:none; border-radius:8px; padding:9px 14px; font-size:13px; font-weight:600;
+    transition:transform 0.1s ease;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{background:var(--wine); color:var(--ivory); flex:1;}
+  .btn-primary:disabled{background:#D9CFC4; color:#8A7F72; cursor:not-allowed;}
+  .btn-ghost{background:transparent; border:1px solid #D9CFC4; color:var(--ink);}
+  .btn-outline{background:#fff; border:1px solid var(--wine); color:var(--wine);}
+  .btn-danger{background:transparent; border:1px solid var(--danger); color:var(--danger);}
+  .btn-gold{background:var(--gold); color:var(--wine-deep);}
+
+  .empty-state{
+    text-align:center; padding:60px 20px; color:#8A7F72;
+  }
+  .empty-state h3{color:var(--ink); margin-bottom:6px;}
+
+  /* ---- manage view ---- */
+  .manage-header{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;}
+  .manage-list{display:flex; flex-direction:column; gap:10px;}
+  .manage-row{
+    display:flex; align-items:center; gap:12px; background:#fff; border:1px solid #F0E6D8;
+    border-radius:var(--radius); padding:10px 12px; box-shadow:var(--shadow);
+  }
+  .manage-row .thumb{
+    width:54px; height:54px; border-radius:8px; object-fit:cover; flex-shrink:0;
+    background:linear-gradient(135deg,var(--blush),var(--gold-soft));
+  }
+  .manage-row .info{flex:1; min-width:0;}
+  .manage-row .info .n{font-family:'Marcellus',serif; font-size:15px;}
+  .manage-row .info .m{font-size:12px; color:#8A7F72;}
+  .manage-row .row-actions{display:flex; gap:6px;}
+  .manage-row .row-actions button{padding:7px 10px; font-size:12px;}
+
+  /* ---- modal / drawer ---- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(42,33,31,0.5); z-index:50;
+    display:flex; align-items:flex-end; justify-content:center;
+  }
+  @media(min-width:640px){ .overlay{align-items:center;} }
+  .sheet{
+    background:var(--ivory); width:100%; max-width:520px; max-height:88vh; overflow-y:auto;
+    border-radius:16px 16px 0 0; padding:22px 20px 26px;
+  }
+  @media(min-width:640px){ .sheet{border-radius:16px;} }
+  .sheet h2{margin:0 0 4px;}
+  .sheet-close{
+    position:sticky; top:0; float:right; background:none; border:none; font-size:22px; color:var(--ink); line-height:1;
+  }
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:12px; text-transform:uppercase; letter-spacing:0.06em; color:#8A7F72; margin-bottom:5px;}
+  .field input, .field select, .field textarea{
+    width:100%; padding:10px 12px; border:1px solid #D9CFC4; border-radius:8px; font-family:inherit; font-size:14px; background:#fff;
+  }
+  .field textarea{resize:vertical; min-height:64px;}
+  .field-row{display:flex; gap:10px;}
+  .field-row .field{flex:1;}
+  .detail-img{width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:10px; margin-bottom:14px;
+    background:linear-gradient(135deg,var(--blush),var(--gold-soft));}
+  .qty-row{display:flex; align-items:center; gap:12px; margin:14px 0;}
+  .qty-row button{width:34px; height:34px; border-radius:8px; border:1px solid #D9CFC4; background:#fff; font-size:16px;}
+  .qty-row .val{font-family:'Space Mono',monospace; font-size:16px; min-width:24px; text-align:center;}
+
+  .cart-line{display:flex; gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid #EFE3D3;}
+  .cart-line img, .cart-line .thumb{width:48px; height:48px; border-radius:8px; object-fit:cover; flex-shrink:0;
+    background:linear-gradient(135deg,var(--blush),var(--gold-soft));}
+  .cart-line .info{flex:1; min-width:0;}
+  .cart-line .info .n{font-size:14px;}
+  .cart-line .info .p{font-family:'Space Mono',monospace; font-size:13px; color:var(--wine);}
+  .cart-total{display:flex; justify-content:space-between; align-items:center; padding:14px 0; font-family:'Marcellus',serif; font-size:19px;}
+  .helper{font-size:12px; color:#8A7F72; margin-top:-6px; margin-bottom:14px;}
+  .pin-dots{display:flex; gap:10px; justify-content:center; margin:18px 0;}
+  .pin-dots input{
+    width:44px; height:52px; text-align:center; font-size:20px; border:1px solid #D9CFC4; border-radius:8px;
+  }
+  .toast{
+    position:fixed; bottom:90px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff;
+    padding:10px 18px; border-radius:999px; font-size:13px; z-index:60; opacity:0; transition:opacity 0.2s ease;
+    pointer-events:none;
+  }
+  .toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <svg class="border-strip on-wine" viewBox="0 0 240 16" preserveAspectRatio="none"><defs><pattern id="zt1" width="24" height="16" patternUnits="userSpaceOnUse"><path d="M12 2 L20 8 L12 14 L4 8 Z" fill="none" stroke-width="1.3"/><circle cx="12" cy="8" r="1.4"/></pattern></defs><rect width="240" height="16" fill="url(#zt1)"/></svg>
+  <div class="hero-inner">
+    <div class="eyebrow">Est. Boutique &mdash; Sarees &amp; Ethnic Wear</div>
+    <h1 id="shopTitle">Your Shop Name</h1>
+    <p class="tagline" id="shopTagline">Set up your shop to get started</p>
+  </div>
+  <nav class="tabs">
+    <button id="tabShopBtn" class="active">Shop</button>
+    <button id="tabManageBtn">Manage Stock</button>
+  </nav>
+  <svg class="border-strip on-wine" viewBox="0 0 240 16" preserveAspectRatio="none"><defs><pattern id="zb1" width="24" height="16" patternUnits="userSpaceOnUse"><path d="M12 2 L20 8 L12 14 L4 8 Z" fill="none" stroke-width="1.3"/><circle cx="12" cy="8" r="1.4"/></pattern></defs><rect width="240" height="16" fill="url(#zb1)"/></svg>
+</header>
+
+<main>
+  <div id="shopView">
+    <div class="toolbar">
+      <div class="search-box">
+        <span aria-hidden="true">&#128269;</span>
+        <input id="searchInput" type="text" placeholder="Search sarees, kurtis, colours...">
+      </div>
+    </div>
+    <div class="chips" id="categoryChips" style="margin-bottom:18px;"></div>
+    <div class="grid" id="productGrid"></div>
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <h3>Nothing here yet</h3>
+      <p id="emptyStateText">No items match your search.</p>
+    </div>
+  </div>
+
+  <div id="manageView" style="display:none;">
+    <div class="manage-header">
+      <h2 style="margin:0;">Manage Stock</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-ghost" id="shopSettingsBtn">Shop Settings</button>
+        <button class="btn btn-gold" id="addItemBtn">+ Add Item</button>
+      </div>
+    </div>
+    <div class="manage-list" id="manageList"></div>
+    <div class="empty-state" id="manageEmpty" style="display:none;">
+      <h3>No items yet</h3>
+      <p>Add your first saree or dress to start building your catalogue.</p>
+    </div>
+  </div>
+</main>
+
+<button class="cart-fab" id="cartFab" aria-label="Open cart">
+  <span aria-hidden="true">&#128092;</span> Cart <span class="count" id="cartCount">0</span>
+</button>
+
+<div id="modalRoot"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  // ---------- storage helpers ----------
+  async function sGet(key, shared){
+    try{ const r = await window.storage.get(key, !!shared); return r ? r.value : null; }
+    catch(e){ return null; }
+  }
+  async function sSet(key, value, shared){
+    try{ await window.storage.set(key, value, !!shared); return true; }
+    catch(e){ console.error('storage set failed', e); return false; }
+  }
+  async function sDelete(key, shared){
+    try{ await window.storage.delete(key, !!shared); }catch(e){}
+  }
+
+  const DEFAULT_CATEGORIES = ['Sarees','Kurtis','Lehengas','Blouses','Other'];
+  let settings = null;
+  let products = {};      // id -> product
+  let productIds = [];
+  let cart = {};           // id -> qty
+  let adminUnlocked = false;
+  let activeCategory = 'All';
+  let searchTerm = '';
+
+  const el = (id) => document.getElementById(id);
+  function toast(msg){
+    const t = el('toast'); t.textContent = msg; t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 1800);
+  }
+  function money(n){ return '\u20B9' + Number(n).toLocaleString('en-IN'); }
+  function escapeHtml(s){
+    return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function borderStripSVG(cls){
+    return '<svg class="border-strip '+cls+'" viewBox="0 0 240 16" preserveAspectRatio="none"><defs><pattern id="zp'+Math.random().toString(36).slice(2)+'" width="24" height="16" patternUnits="userSpaceOnUse"><path d="M12 2 L20 8 L12 14 L4 8 Z" fill="none" stroke-width="1.3"/><circle cx="12" cy="8" r="1.4"/></pattern></defs><rect width="240" height="16" fill="url(#'+'zp'+')"/></svg>';
+  }
+
+  // ---------- boot ----------
+  async function boot(){
+    const settingsRaw = await sGet('shop-settings', true);
+    if(!settingsRaw){
+      renderSetup();
+      return;
+    }
+    settings = JSON.parse(settingsRaw);
+    el('shopTitle').textContent = settings.shopName;
+    el('shopTagline').textContent = settings.tagline || '';
+
+    const idsRaw = await sGet('product-ids', true);
+    productIds = idsRaw ? JSON.parse(idsRaw) : [];
+    products = {};
+    for(const id of productIds){
+      const raw = await sGet('product:'+id, true);
+      if(raw) products[id] = JSON.parse(raw);
+    }
+    const cartRaw = await sGet('cart', false);
+    cart = cartRaw ? JSON.parse(cartRaw) : {};
+
+    renderCategoryChips();
+    renderShopGrid();
+    renderManageList();
+    updateCartBadge();
+  }
+
+  // ---------- setup flow (first run) ----------
+  function renderSetup(){
+    el('modalRoot').innerHTML =
+      '<div class="overlay"><div class="sheet">'+
+        '<h2>Set up your shop</h2>'+
+        '<p class="helper">This creates your shop once. You can change it later from Shop Settings.</p>'+
+        '<div class="field"><label>Shop name</label><input id="setupName" type="text" placeholder="e.g. Lakshmi Silks"></div>'+
+        '<div class="field"><label>Tagline</label><input id="setupTagline" type="text" placeholder="e.g. Pure silk sarees, handpicked"></div>'+
+        '<div class="field"><label>WhatsApp number for orders (with country code, digits only)</label><input id="setupPhone" type="text" placeholder="e.g. 919876543210"></div>'+
+        '<div class="field"><label>Set a 4-digit PIN to protect stock editing</label><input id="setupPin" type="text" maxlength="4" inputmode="numeric" placeholder="e.g. 1234"></div>'+
+        '<button class="btn btn-primary" style="width:100%;" id="setupSaveBtn">Create my shop</button>'+
+      '</div></div>';
+    el('setupSaveBtn').onclick = async () => {
+      const name = el('setupName').value.trim();
+      const phone = el('setupPhone').value.trim().replace(/\D/g,'');
+      const pin = el('setupPin').value.trim();
+      if(!name){ toast('Please enter a shop name'); return; }
+      if(!/^\d{4}$/.test(pin)){ toast('PIN must be 4 digits'); return; }
+      settings = {
+        shopName:name,
+        tagline: el('setupTagline').value.trim(),
+        whatsapp: phone,
+        pin: pin,
+        categories: DEFAULT_CATEGORIES.slice()
+      };
+      await sSet('shop-settings', JSON.stringify(settings), true);
+      await sSet('product-ids', JSON.stringify([]), true);
+      el('modalRoot').innerHTML = '';
+      boot();
+    };
+  }
+
+  function closeModal(){ el('modalRoot').innerHTML = ''; }
+
+  // ---------- shop settings edit ----------
+  function renderShopSettingsModal(){
+    el('modalRoot').innerHTML =
+      '<div class="overlay"><div class="sheet">'+
+        '<button class="sheet-close" id="closeBtn">&times;</button>'+
+        '<h2>Shop Settings</h2>'+
+        '<div class="field"><label>Shop name</label><input id="stName" type="text" value="'+escapeHtml(settings.shopName)+'"></div>'+
+        '<div class="field"><label>Tagline</label><input id="stTagline" type="text" value="'+escapeHtml(settings.tagline||'')+'"></div>'+
+        '<div class="field"><label>WhatsApp number for orders</label><input id="stPhone" type="text" value="'+escapeHtml(settings.whatsapp||'')+'"></div>'+
+        '<div class="field"><label>Categories (comma separated)</label><input id="stCats" type="text" value="'+escapeHtml(settings.categories.join(', '))+'"></div>'+
+        '<button class="btn btn-primary" style="width:100%;" id="stSaveBtn">Save changes</button>'+
+      '</div></div>';
+    el('closeBtn').onclick = closeModal;
+    el('stSaveBtn').onclick = async () => {
+      settings.shopName = el('stName').value.trim() || settings.shopName;
+      settings.tagline = el('stTagline').value.trim();
+      settings.whatsapp = el('stPhone').value.trim().replace(/\D/g,'');
+      settings.categories = el('stCats').value.split(',').map(s=>s.trim()).filter(Boolean);
+      await sSet('shop-settings', JSON.stringify(settings), true);
+      el('shopTitle').textContent = settings.shopName;
+      el('shopTagline').textContent = settings.tagline;
+      renderCategoryChips();
+      renderShopGrid();
+      closeModal();
+      toast('Shop settings saved');
+    };
+  }
+
+  // ---------- admin pin gate ----------
+  function requireAdmin(onSuccess){
+    if(adminUnlocked){ onSuccess(); return; }
+    el('modalRoot').innerHTML =
+      '<div class="overlay"><div class="sheet">'+
+        '<button class="sheet-close" id="closeBtn">&times;</button>'+
+        '<h2>Enter shop PIN</h2>'+
+        '<p class="helper">This keeps customers from editing your stock.</p>'+
+        '<div class="pin-dots">'+
+          '<input type="text" maxlength="1" inputmode="numeric" class="pinDigit">'+
+          '<input type="text" maxlength="1" inputmode="numeric" class="pinDigit">'+
+          '<input type="text" maxlength="1" inputmode="numeric" class="pinDigit">'+
+          '<input type="text" maxlength="1" inputmode="numeric" class="pinDigit">'+
+        '</div>'+
+        '<button class="btn btn-primary" style="width:100%;" id="pinSubmitBtn">Unlock</button>'+
+      '</div></div>';
+    el('closeBtn').onclick = () => { closeModal(); switchTab('shop'); };
+    const digits = document.querySelectorAll('.pinDigit');
+    digits.forEach((d,i)=>{
+      d.addEventListener('input', ()=>{ if(d.value && digits[i+1]) digits[i+1].focus(); });
+    });
+    el('pinSubmitBtn').onclick = () => {
+      const entered = Array.from(digits).map(d=>d.value).join('');
+      if(entered === settings.pin){
+        adminUnlocked = true;
+        closeModal();
+        onSuccess();
+      } else {
+        toast('Incorrect PIN');
+      }
+    };
+  }
+
+  // ---------- category chips ----------
+  function renderCategoryChips(){
+    const cats = ['All'].concat(settings.categories);
+    el('categoryChips').innerHTML = cats.map(c =>
+      '<button class="chip'+(c===activeCategory?' active':'')+'" data-cat="'+escapeHtml(c)+'">'+escapeHtml(c)+'</button>'
+    ).join('');
+    document.querySelectorAll('#categoryChips .chip').forEach(btn=>{
+      btn.onclick = () => { activeCategory = btn.dataset.cat; renderCategoryChips(); renderShopGrid(); };
+    });
+  }
+
+  // ---------- shop grid ----------
+  function filteredProducts(){
+    const term = searchTerm.trim().toLowerCase();
+    return productIds.map(id=>products[id]).filter(Boolean).filter(p=>{
+      if(activeCategory !== 'All' && p.category !== activeCategory) return false;
+      if(term && !(p.name.toLowerCase().includes(term) || (p.description||'').toLowerCase().includes(term))) return false;
+      return true;
+    });
+  }
+
+  function stockLabel(stock){
+    if(stock <= 0) return '<span class="card-stock out">Out of stock</span>';
+    if(stock <= 3) return '<span class="card-stock low">Only '+stock+' left</span>';
+    return '<span class="card-stock ok">In stock</span>';
+  }
+
+  function renderShopGrid(){
+    const list = filteredProducts();
+    const grid = el('productGrid');
+    el('emptyState').style.display = list.length ? 'none' : 'block';
+    el('emptyStateText').textContent = productIds.length ? 'No items match your search.' : 'The shop is still being stocked — check back soon.';
+    grid.innerHTML = list.map(p => {
+      const img = p.image ? '<img class="card-img" src="'+escapeHtml(p.image)+'" alt="'+escapeHtml(p.name)+'" onerror="this.outerHTML=\'<div class=&quot;card-img&quot;>'+escapeHtml(p.category||'')+'</div>\'">' : '<div class="card-img">'+escapeHtml(p.category||'')+'</div>';
+      return '<div class="card" data-id="'+p.id+'">'+
+        img+
+        '<div class="card-body">'+
+          '<div class="card-cat">'+escapeHtml(p.category||'')+'</div>'+
+          '<h3 class="card-name">'+escapeHtml(p.name)+'</h3>'+
+          '<div class="card-price mono">'+money(p.price)+'</div>'+
+          stockLabel(p.stock)+
+          '<div class="card-actions">'+
+            '<button class="btn btn-primary" data-add="'+p.id+'" '+(p.stock<=0?'disabled':'')+'>Add to cart</button>'+
+            '<button class="btn btn-ghost" data-view="'+p.id+'">View</button>'+
+          '</div>'+
+        '</div>'+
+      '</div>';
+    }).join('');
+    grid.querySelectorAll('[data-add]').forEach(b=>{
+      b.onclick = (e) => { e.stopPropagation(); addToCart(b.dataset.add, 1); };
+    });
+    grid.querySelectorAll('[data-view]').forEach(b=>{
+      b.onclick = (e) => { e.stopPropagation(); openProductDetail(b.dataset.view); };
+    });
+    grid.querySelectorAll('.card').forEach(c=>{
+      c.addEventListener('click', ()=> openProductDetail(c.dataset.id));
+    });
+  }
+
+  function openProductDetail(id){
+    const p = products[id];
+    if(!p) return;
+    const img = p.image ? '<img class="detail-img" src="'+escapeHtml(p.image)+'" alt="'+escapeHtml(p.name)+'">' : '<div class="detail-img"></div>';
+    el('modalRoot').innerHTML =
+      '<div class="overlay"><div class="sheet">'+
+        '<button class="sheet-close" id="closeBtn">&times;</button>'+
+        img+
+        '<div class="card-cat">'+escapeHtml(p.category||'')+'</div>'+
+        '<h2>'+escapeHtml(p.name)+'</h2>'+
+        '<div class="card-price mono" style="font-size:20px; margin-bottom:6px;">'+money(p.price)+'</div>'+
+        stockLabel(p.stock)+
+        '<p style="margin-top:12px; line-height:1.5;">'+escapeHtml(p.description||'')+'</p>'+
+        (p.stock>0 ? (
+          '<div class="qty-row">'+
+            '<button id="qMinus">&minus;</button><span class="val" id="qVal">1</span><button id="qPlus">+</button>'+
+          '</div>'+
+          '<button class="btn btn-primary" style="width:100%;" id="detailAddBtn">Add to cart</button>'
+        ) : '<p class="helper" style="margin-top:14px;">This item is currently out of stock.</p>') +
+      '</div></div>';
+    el('closeBtn').onclick = closeModal;
+    if(p.stock>0){
+      let qty = 1;
+      el('qMinus').onclick = ()=>{ if(qty>1){ qty--; el('qVal').textContent=qty; } };
+      el('qPlus').onclick = ()=>{ if(qty<p.stock){ qty++; el('qVal').textContent=qty; } };
+      el('detailAddBtn').onclick = ()=>{ addToCart(id, qty); closeModal(); };
+    }
+  }
+
+  // ---------- cart ----------
+  async function addToCart(id, qty){
+    const p = products[id];
+    if(!p) return;
+    const current = cart[id] || 0;
+    const next = Math.min(current + qty, p.stock);
+    cart[id] = next;
+    await sSet('cart', JSON.stringify(cart), false);
+    updateCartBadge();
+    toast(p.name + ' added to cart');
+  }
+  function updateCartBadge(){
+    const count = Object.values(cart).reduce((a,b)=>a+b,0);
+    el('cartCount').textContent = count;
+  }
+
+  function renderCartDrawer(){
+    const ids = Object.keys(cart).filter(id => cart[id] > 0 && products[id]);
+    let total = 0;
+    const lines = ids.map(id=>{
+      const p = products[id];
+      const qty = cart[id];
+      total += p.price * qty;
+      const thumb = p.image ? '<img src="'+escapeHtml(p.image)+'" alt="">' : '<div class="thumb"></div>';
+      return '<div class="cart-line">'+
+        thumb+
+        '<div class="info"><div class="n">'+escapeHtml(p.name)+'</div><div class="p mono">'+money(p.price)+' &times; '+qty+'</div></div>'+
+        '<div style="display:flex; align-items:center; gap:8px;">'+
+          '<button class="btn btn-ghost" data-cminus="'+id+'" style="padding:4px 9px;">&minus;</button>'+
+          '<span class="mono">'+qty+'</span>'+
+          '<button class="btn btn-ghost" data-cplus="'+id+'" style="padding:4px 9px;" '+(qty>=p.stock?'disabled':'')+'>+</button>'+
+        '</div>'+
+      '</div>';
+    }).join('');
+    el('modalRoot').innerHTML =
+      '<div class="overlay"><div class="sheet">'+
+        '<button class="sheet-close" id="closeBtn">&times;</button>'+
+        '<h2>Your Cart</h2>'+
+        (ids.length ? lines : '<p class="helper">Your cart is empty.</p>') +
+        (ids.length ? (
+          '<div class="cart-total"><span>Total</span><span class="mono">'+money(total)+'</span></div>'+
+          (settings.whatsapp ?
+            '<button class="btn btn-gold" style="width:100%;" id="waOrderBtn">Order on WhatsApp</button>' :
+            '<p class="helper">Add a WhatsApp number in Shop Settings to enable ordering.</p>')
+        ) : '') +
+      '</div></div>';
+    el('closeBtn').onclick = closeModal;
+    document.querySelectorAll('[data-cminus]').forEach(b=>{
+      b.onclick = async ()=>{ const id=b.dataset.cminus; cart[id]=Math.max(0,(cart[id]||0)-1); if(cart[id]===0) delete cart[id]; await sSet('cart',JSON.stringify(cart),false); updateCartBadge(); renderCartDrawer(); };
+    });
+    document.querySelectorAll('[data-cplus]').forEach(b=>{
+      b.onclick = async ()=>{ const id=b.dataset.cplus; const p=products[id]; cart[id]=Math.min(p.stock,(cart[id]||0)+1); await sSet('cart',JSON.stringify(cart),false); updateCartBadge(); renderCartDrawer(); };
+    });
+    if(el('waOrderBtn')){
+      el('waOrderBtn').onclick = () => {
+        let msg = 'Hi '+settings.shopName+', I would like to order:\n';
+        ids.forEach(id=>{
+          const p = products[id];
+          msg += '- '+p.name+' x'+cart[id]+' ('+money(p.price*cart[id])+')\n';
+        });
+        msg += 'Total: '+money(total);
+        const url = 'https://wa.me/'+settings.whatsapp+'?text='+encodeURIComponent(msg);
+        window.open(url, '_blank');
+      };
+    }
+  }
+
+  // ---------- manage stock ----------
+  function renderManageList(){
+    const list = productIds.map(id=>products[id]).filter(Boolean);
+    el('manageEmpty').style.display = list.length ? 'none' : 'block';
+    el('manageList').innerHTML = list.map(p=>{
+      const thumb = p.image ? '<img class="thumb" src="'+escapeHtml(p.image)+'" alt="">' : '<div class="thumb"></div>';
+      return '<div class="manage-row">'+
+        thumb+
+        '<div class="info"><div class="n">'+escapeHtml(p.name)+'</div><div class="m">'+escapeHtml(p.category||'')+' &middot; '+money(p.price)+' &middot; stock: '+p.stock+'</div></div>'+
+        '<div class="row-actions">'+
+          '<button class="btn btn-outline" data-edit="'+p.id+'">Edit</button>'+
+          '<button class="btn btn-danger" data-del="'+p.id+'">Delete</button>'+
+        '</div>'+
+      '</div>';
+    }).join('');
+    document.querySelectorAll('[data-edit]').forEach(b=>{
+      b.onclick = () => requireAdmin(()=> renderProductForm(b.dataset.edit));
+    });
+    document.querySelectorAll('[data-del]').forEach(b=>{
+      b.onclick = () => requireAdmin(()=> confirmDelete(b.dataset.del));
+    });
+  }
+
+  function confirmDelete(id){
+    const p = products[id];
+    el('modalRoot').innerHTML =
+      '<div class="overlay"><div class="sheet">'+
+        '<h2>Remove item?</h2>'+
+        '<p>Delete "'+escapeHtml(p.name)+'" from your stock? This cannot be undone.</p>'+
+        '<div style="display:flex; gap:10px; margin-top:14px;">'+
+          '<button class="btn btn-ghost" id="cancelBtn" style="flex:1;">Cancel</button>'+
+          '<button class="btn btn-danger" id="confirmBtn" style="flex:1; background:var(--danger); color:#fff;">Delete</button>'+
+        '</div>'+
+      '</div></div>';
+    el('cancelBtn').onclick = closeModal;
+    el('confirmBtn').onclick = async () => {
+      productIds = productIds.filter(x=>x!==id);
+      delete products[id];
+      await sSet('product-ids', JSON.stringify(productIds), true);
+      await sDelete('product:'+id, true);
+      closeModal();
+      renderManageList();
+      renderShopGrid();
+      toast('Item deleted');
+    };
+  }
+
+  function renderProductForm(editId){
+    const p = editId ? products[editId] : null;
+    const catOptions = settings.categories.map(c=>'<option value="'+escapeHtml(c)+'" '+(p&&p.category===c?'selected':'')+'>'+escapeHtml(c)+'</option>').join('');
+    el('modalRoot').innerHTML =
+      '<div class="overlay"><div class="sheet">'+
+        '<button class="sheet-close" id="closeBtn">&times;</button>'+
+        '<h2>'+(p?'Edit item':'Add item')+'</h2>'+
+        '<div class="field"><label>Name</label><input id="pfName" type="text" value="'+escapeHtml(p?p.name:'')+'" placeholder="e.g. Banarasi Silk Saree"></div>'+
+        '<div class="field-row">'+
+          '<div class="field"><label>Category</label><select id="pfCat">'+catOptions+'</select></div>'+
+          '<div class="field"><label>Price (\u20B9)</label><input id="pfPrice" type="number" min="0" value="'+(p?p.price:'')+'"></div>'+
+        '</div>'+
+        '<div class="field"><label>Stock quantity</label><input id="pfStock" type="number" min="0" value="'+(p?p.stock:'')+'"></div>'+
+        '<div class="field"><label>Image URL</label><input id="pfImage" type="text" value="'+escapeHtml(p?p.image||'':'')+'" placeholder="Paste an image link (Google Drive, Imgur, etc.)"></div>'+
+        '<div class="field"><label>Description</label><textarea id="pfDesc" placeholder="Fabric, colour, blouse included, etc.">'+escapeHtml(p?p.description||'':'')+'</textarea></div>'+
+        '<button class="btn btn-primary" style="width:100%;" id="pfSaveBtn">'+(p?'Save changes':'Add to catalogue')+'</button>'+
+      '</div></div>';
+    el('closeBtn').onclick = closeModal;
+    el('pfSaveBtn').onclick = async () => {
+      const name = el('pfName').value.trim();
+      const price = Number(el('pfPrice').value);
+      const stock = Number(el('pfStock').value);
+      if(!name){ toast('Please enter a name'); return; }
+      if(!(price >= 0)){ toast('Please enter a valid price'); return; }
+      if(!(stock >= 0)){ toast('Please enter a valid stock quantity'); return; }
+      const id = editId || ('p' + Date.now() + Math.floor(Math.random()*1000));
+      const product = {
+        id, name, category: el('pfCat').value, price, stock,
+        image: el('pfImage').value.trim(),
+        description: el('pfDesc').value.trim()
+      };
+      products[id] = product;
+      if(!editId){ productIds.push(id); await sSet('product-ids', JSON.stringify(productIds), true); }
+      await sSet('product:'+id, JSON.stringify(product), true);
+      closeModal();
+      renderManageList();
+      renderShopGrid();
+      toast(editId ? 'Item updated' : 'Item added');
+    };
+  }
+
+  // ---------- tabs ----------
+  function switchTab(tab){
+    if(tab === 'shop'){
+      el('shopView').style.display = '';
+      el('manageView').style.display = 'none';
+      el('tabShopBtn').classList.add('active');
+      el('tabManageBtn').classList.remove('active');
+    } else {
+      requireAdmin(()=>{
+        el('shopView').style.display = 'none';
+        el('manageView').style.display = '';
+        el('tabShopBtn').classList.remove('active');
+        el('tabManageBtn').classList.add('active');
+      });
+    }
+  }
+
+  // ---------- wire up static controls ----------
+  el('tabShopBtn').onclick = () => switchTab('shop');
+  el('tabManageBtn').onclick = () => switchTab('manage');
+  el('cartFab').onclick = () => renderCartDrawer();
+  el('addItemBtn').onclick = () => requireAdmin(()=> renderProductForm(null));
+  el('shopSettingsBtn').onclick = () => requireAdmin(renderShopSettingsModal);
+  el('searchInput').addEventListener('input', (e)=>{ searchTerm = e.target.value; renderShopGrid(); });
+
+  boot();
+})();
+</script>
+</body>
+</html>
